@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#103d34">
+<meta name="description" content="Track meals, hydration, weight and healthy habits.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Daily Fit Tracker</title>
+<style>
+:root{--bg:#f3f7f4;--card:#fff;--ink:#182b26;--muted:#71817a;--green:#176b55;--deep:#103d34;--mint:#e3f3eb;--line:#e4ece7;--gold:#f3c879;--shadow:0 12px 30px rgba(19,61,49,.07)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 90% 0%,#e1f0e8 0,transparent 35%),var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:relative;overflow:hidden;background:linear-gradient(135deg,#103d34,#1c7058 70%,#2d8668);color:white;padding:30px 20px 34px;border-radius:0 0 30px 30px}
+header:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff22;border-radius:50%;right:-70px;top:-85px;box-shadow:0 0 0 28px #ffffff0b,0 0 0 58px #ffffff08}
+header .eyebrow{opacity:.8;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+h1{font-size:30px;letter-spacing:-.8px;margin:7px 0 4px}header p{margin:0;color:#d8eee4;font-size:14px;max-width:290px}
+main{max-width:780px;margin:0 auto;padding:16px 14px 38px}
+.datebar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:3px 2px 14px}.datebar strong{font-size:16px}.datebar input{width:auto;max-width:155px;border:1px solid var(--line);background:#fff;border-radius:13px;padding:10px;font:inherit}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:rgba(255,255,255,.96);border:1px solid #e8eee9;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.metric{position:relative;min-height:122px;overflow:hidden}.metric:after{content:"";position:absolute;width:75px;height:75px;border-radius:50%;right:-28px;bottom:-35px;background:var(--mint);opacity:.75}
+.metric small,.muted{color:var(--muted);font-size:12px;font-weight:600}.metric strong{display:block;font-size:26px;letter-spacing:-.6px;margin:5px 0 1px}.metric .sub{font-size:11px;color:var(--muted)}
+h2{font-size:17px;letter-spacing:-.2px;margin:0 0 13px;display:flex;align-items:center;gap:8px}
+.bar{height:8px;background:#edf3ef;border-radius:20px;overflow:hidden;margin:9px 0 0}.bar span{display:block;height:100%;background:linear-gradient(90deg,#238568,#79c9a4);width:0;border-radius:20px;transition:width .25s}
+button,.button{border:0;border-radius:12px;padding:11px 15px;background:linear-gradient(135deg,#176b55,#238568);color:white;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 4px 10px #176b5522}
+button.secondary{background:var(--mint);color:var(--green);box-shadow:none}button.ghost{background:#f0f4f1;color:var(--ink);box-shadow:none}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.field{display:grid;gap:6px;margin:11px 0}.field label{font-size:12px;color:var(--muted);font-weight:650}
+input,select,textarea{width:100%;border:1px solid #dfe9e3;border-radius:12px;padding:11px 12px;background:#fbfdfb;font:inherit;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:#62ad8d;box-shadow:0 0 0 3px #dff2e8}
+input[type=checkbox]{accent-color:var(--green)}textarea{min-height:70px;resize:vertical}
+.meal{border-top:1px solid var(--line);padding:13px 0}.meal:first-of-type{border-top:0}.mealhead{display:flex;justify-content:space-between;gap:10px}.meal img{width:88px;height:88px;object-fit:cover;border-radius:13px;margin-top:9px}.tag{display:inline-block;padding:4px 9px;border-radius:20px;background:var(--mint);color:var(--green);font-size:10px;font-weight:800;letter-spacing:.04em}
+.note{background:linear-gradient(135deg,#fff7e8,#fff2d8);border:1px solid #f4e5c7;border-radius:14px;padding:13px;font-size:12px;line-height:1.55;color:#65502b}
+.small{font-size:12px;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
+@media(min-width:620px){main{padding-top:22px}.wide{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}.wide .card{height:fit-content}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">Your personal wellness companion</div><h1>Daily Fit Tracker</h1><p>Build strength, eat well and track steady progress.</p></header>
+<main>
+ <div class="datebar"><strong>Daily overview</strong><input id="day" type="date" aria-label="Choose date"></div>
+ <div class="grid">
+  <section class="card metric"><small>Current weight</small><strong id="weightDisplay">65.0 kg</strong><div class="sub">Goal: 75 kg</div></section>
+  <section class="card metric"><small>Protein logged</small><strong><span id="proteinDisplay">0</span> g</strong><div class="sub">Guide: 105–115 g/day</div><div class="bar"><span id="proteinBar"></span></div></section>
+  <section class="card metric"><small>Water logged</small><strong><span id="waterDisplay">0</span> ml</strong><div class="sub">Log drinks as you go</div><div class="bar"><span id="waterBar"></span></div></section>
+  <section class="card metric"><small>Weight goal</small><strong>+10 kg</strong><div class="sub">Six-month direction, not a deadline test</div></section>
+ </div>
+ <div class="wide">
+  <div>
+   <section class="card">
+    <h2>📸 Meal photo diary</h2>
+    <div class="field"><label for="mealType">Meal</label><select id="mealType"><option>Breakfast</option><option>Lunch</option><option>Snack</option><option>Dinner</option></select></div>
+    <div class="field"><label for="photo">Add a food photo</label><input id="photo" type="file" accept="image/*" capture="environment"></div>
+    <div class="field"><label for="mealNotes">What did you eat? (optional)</label><textarea id="mealNotes" placeholder="e.g. 2 idlis, 2 eggs and sambar"></textarea></div>
+    <div class="grid">
+     <div class="field"><label for="mealProtein">Protein estimate (g)</label><input id="mealProtein" type="number" min="0" max="200" placeholder="Add after estimate"></div>
+     <div class="field"><label for="mealCalories">Calories (optional)</label><input id="mealCalories" type="number" min="0" placeholder="Optional"></div>
+    </div>
+    <button id="addMeal">Save meal</button>
+    <p class="small">Photos are resized and compressed on your phone, then saved locally in this browser. They are not uploaded. Nutrition estimates are approximate; use ChatGPT to assess a meal photo and enter the estimate here.</p>
+    <div id="meals"></div>
+   </section>
+   <section class="card">
+    <h2>⚖️ Weight check-in</h2>
+    <div class="field"><label for="weightInput">Today's weight (kg)</label><input id="weightInput" type="number" step=".1" min="30" max="250" placeholder="e.g. 65.0"></div>
+    <button id="saveWeight">Save weight</button>
+    <div id="weightHistory" class="small" style="margin-top:10px"></div>
+   </section>
+  </div>
+  <div>
+   <section class="card">
+    <h2>💧 Water tracker</h2>
+    <p class="small">Tap when you finish a drink. You can change the serving size.</p>
+    <div class="field"><label for="waterAmount">Serving size (ml)</label><select id="waterAmount"><option value="250">250 ml · glass</option><option value="350">350 ml</option><option value="500">500 ml · bottle</option><option value="750">750 ml</option></select></div>
+    <div class="actions"><button id="addWater">＋ Add water</button><button class="secondary" id="undoWater">Undo last</button></div>
+    <div id="waterLog" class="small" style="margin-top:12px"></div>
+   </section>
+   <section class="card">
+    <h2>🌿 Daily habits</h2>
+    <div class="field"><label><input type="checkbox" id="sleepCheck" style="width:auto"> Logged sleep in Samsung Health</label></div>
+    <div class="field"><label><input type="checkbox" id="stepsCheck" style="width:auto"> Checked today's activity / steps</label></div>
+    <div class="field"><label><input type="checkbox" id="waistCheck" style="width:auto"> Waist measurement (every 2 weeks)</label></div>
+   </section>
+   <section class="card">
+    <h2>⏰ Reminders</h2>
+    <div class="note">Water reminder plan: 9 AM, 11 AM, 1 PM, 3 PM, 5 PM and 7 PM (Toronto time). This offline tracker does not send notifications. Set recurring reminders on your Samsung phone or watch.</div>
+   </section>
+   <section class="card">
+    <h2>📈 Weekly check-in</h2>
+    <div class="field"><label for="waist">Waist (cm), when measured</label><input id="waist" type="number" step=".1" placeholder="Optional"></div>
+    <div class="field"><label for="reflection">How was the week?</label><textarea id="reflection" placeholder="Energy, appetite, sleep, consistency..."></textarea></div>
+    <button class="secondary" id="saveCheckin">Save check-in</button>
+   </section>
+  </div>
+ </div>
+ <section class="card">
+  <h2>🎯 Your starting point</h2>
+  <p class="small">65 kg · 177.8 cm · BMI approximately 20.6 · Goal 75 kg over six months. Focus on gradual progress, waist trend and strength—not just scale weight.</p>
+  <div class="note"><strong>Exercise safety:</strong> Because you've mentioned occasional unexplained balance episodes and haven't yet received medical clearance, this tracker is for nutrition and basic habit logging for now. Get clinician guidance before starting exercise or increasing activity. Don't change medication or supplements based on this app.</div>
+ </section>
+ <footer>Your entries stay in this browser on this device. Avoid clearing browser data. This is a personal tracker, not a medical device.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const key='dailyFitTracker_v1';
+let db={days:{},weights:[]};
+try{db=JSON.parse(localStorage.getItem(key))||db}catch(e){}
+const today=new Date().toLocaleDateString('en-CA');
+$('day').value=today;
+function dayData(){let d=$('day').value||today;db.days[d]??={meals:[],water:[],habits:{}};return db.days[d]}
+function save(){localStorage.setItem(key,JSON.stringify(db));render()}
+function render(){
+ let d=dayData(),protein=d.meals.reduce((s,m)=>s+(+m.protein||0),0),water=d.water.reduce((s,n)=>s+n,0);
+ $('proteinDisplay').textContent=protein;$('proteinBar').style.width=Math.min(100,protein/110*100)+'%';
+ $('waterDisplay').textContent=water;$('waterBar').style.width=Math.min(100,water/2000*100)+'%';
+ let latest=db.weights.length?db.weights[db.weights.length-1].weight:65;$('weightDisplay').textContent=latest.toFixed(1)+' kg';
+ $('meals').innerHTML=d.meals.length?d.meals.map((m,i)=>`<div class="meal"><div class="mealhead"><div><span class="tag">${esc(m.type)}</span><div style="margin-top:6px">${esc(m.notes||'Meal photo')}</div><div class="small">${m.protein?m.protein+' g protein':''}${m.calories?' · '+m.calories+' kcal':''}</div></div><button class="ghost" data-del="${i}">Delete</button></div>${m.photo?`<img src="${m.photo}" alt="Meal photo">`:''}</div>`).join(''):'<p class="small">No meals logged for this date yet.</p>';
+ $('waterLog').textContent=d.water.length?d.water.length+' drink(s) logged · '+d.water.join(' + ')+' ml':'No water logged yet.';
+ $('weightHistory').textContent=db.weights.slice(-7).map(x=>x.date+': '+x.weight+' kg').join('  ·  ')||'No weigh-ins saved yet.';
+ ['sleep','steps','waist'].forEach(x=>$(x+'Check').checked=!!d.habits[x]);
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('day').addEventListener('change',render);
+$('addWater').onclick=()=>{dayData().water.push(+$('waterAmount').value);save()};
+$('undoWater').onclick=()=>{dayData().water.pop();save()};
+async function compressPhotoLocally(file){
+  // Photos are processed in this browser only; nothing is uploaded.
+  if(file.size>15*1024*1024) throw new Error('Please choose a photo smaller than 15 MB.');
+  if(!('createImageBitmap' in window)) {
+    return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)});
+  }
+  const bitmap=await createImageBitmap(file);
+  const maxSide=1280,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext('2d');
+  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  bitmap.close?.();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.78));
+  if(!blob) throw new Error('This photo could not be compressed. Please try another photo.');
+  return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob)});
+}
+$('addMeal').onclick=async()=>{
+ let file=$('photo').files[0],base={type:$('mealType').value,notes:$('mealNotes').value,protein:$('mealProtein').value,calories:$('mealCalories').value,photo:''};
+ const finish=()=>{dayData().meals.push(base);$('mealNotes').value='';$('mealProtein').value='';$('mealCalories').value='';$('photo').value='';save()};
+ try { if(file) base.photo=await compressPhotoLocally(file); finish(); }
+ catch(err) { alert(err.message||'Unable to save this photo. Please try another image.'); }
+};
+$('meals').onclick=e=>{let i=e.target.dataset.del;if(i!==undefined){dayData().meals.splice(+i,1);save()}};
+$('saveWeight').onclick=()=>{let w=+$('weightInput').value;if(w<30||w>250){alert('Enter a valid weight in kg.');return}let d=$('day').value||today;db.weights=db.weights.filter(x=>x.date!==d);db.weights.push({date:d,weight:w});db.weights.sort((a,b)=>a.date.localeCompare(b.date));$('weightInput').value='';save()};
+['sleep','steps','waist'].forEach(x=>$(x+'Check').onchange=()=>{dayData().habits[x]=$(x+'Check').checked;localStorage.setItem(key,JSON.stringify(db))});
+$('saveCheckin').onclick=()=>{let d=dayData();d.waist=$('waist').value;d.reflection=$('reflection').value;save();alert('Weekly check-in saved on this device.')};
+render();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+}
+</script>
+
+</body></html>
